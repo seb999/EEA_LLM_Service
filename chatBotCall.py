@@ -3,19 +3,23 @@ import os
 from dotenv import load_dotenv
 
 
-# Load API key from .env file
+# Load settings from .env file
 load_dotenv()
 
-API_KEY_GPU1 = os.getenv("API_KEY")
+EEA_API_KEY = os.getenv("EEA_API_KEY")
+EEA_MODEL = os.getenv("EEA_MODEL", "Inhouse-LLM/Mistral-Small-3.1-24B-Instruct-2503")
+EEA_BASE_URL = os.getenv("EEA_BASE_URL", "https://llmgw.eea.europa.eu/v1")
 
 client = openai.OpenAI(
-    api_key=API_KEY_GPU1,
-    base_url="https://llmgw.eea.europa.eu/v1"
+    api_key=EEA_API_KEY,
+    base_url=EEA_BASE_URL
 )
 
 conversation = []
 
-def stream_chat_with_model(prompt: str, model: str = "Inhouse-LLM/Mistral-Small-3.1-24B-Instruct-2503"):
+def stream_chat_with_model(prompt: str, model: str = None):
+    if model is None:
+        model = EEA_MODEL
     conversation.append({"role": "user", "content": prompt})
 
     response = client.chat.completions.create(
